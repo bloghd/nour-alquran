@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  body {
+    @apply bg-sand-50 text-neutral-800 dark:bg-sand-900 dark:text-neutral-100 font-sans antialiased;
+  }
+
+  /* تحسين إمكانية الوصول: مؤشر تركيز واضح للمستخدم */
+  :focus-visible {
+    @apply outline-none ring-2 ring-primary-500 ring-offset-2 ring-offset-sand-50 dark:ring-offset-sand-900;
+  }
+
+  /* دعم تقليل الحركة للمستخدمين الذين يفضلون ذلك */
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
