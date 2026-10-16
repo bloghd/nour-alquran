@@ -1,0 +1,110 @@
+export const translations = {
+  ar: {
+    // الترويسة والتنقل
+    platformTitle: 'نور القرآن',
+    platformSubtitle: 'المنصة الإسلامية الشاملة',
+    navHome: 'الرئيسية',
+    navQuran: 'المصحف',
+    navRadio: 'الإذاعة',
+    navHadith: 'الأحاديث',
+    navPrayer: 'المواقيت',
+    navQibla: 'القبلة',
+    navAdhkar: 'الأذكار',
+    navSettings: 'الإعدادات',
+    globalSearch: 'بحث عام',
+    searchPlaceholder: 'ابحث في السور، الأحاديث، الإذاعات...',
+    
+    // الصفحة الرئيسية
+    bismillah: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+    heroTitle: '«نور القرآن» المنصة الإسلامية الشاملة',
+    heroDesc: 'تطبيق إسلامي نقي وسريع يجمع لك القرآن الكريم بالرسم العثماني، والبث الإذاعي الحي، ومواقيت الصلاة، والأحاديث النبوية المحققة بدون إعلانات أو مشتتات.',
+    openQuran: 'فتح المصحف الشريف',
+    liveRadioBtn: 'الإذاعة المباشرة',
+    nextPrayerTitle: 'الصلاة القادمة',
+    minsRemaining: 'دقيقة',
+    allTimes: 'كل الأوقات',
+    liveStream: 'بث صوتي مباشر',
+    listenNow: 'استمع الآن',
+    pauseBtn: 'إيقاف',
+    continueReading: 'تابع قراءتك',
+    lastReadVerse: 'توقفت عند الآية الكريمة',
+    sectionsTitle: 'أقسام المنصة',
+    enterSection: 'دخول القسم',
+
+    // المصحف
+    surahIndex: 'فهرس السور',
+    meccan: 'مكية',
+    medinan: 'مدنية',
+    versesCount: 'آية',
+    fontSize: 'حجم الخط',
+    reciter: 'القارئ',
+    tafsirBtn: 'التفسير',
+    copyBtn: 'نسخ',
+    bookmarkBtn: 'حفظ موضع',
+    translationBtn: 'English Translation',
+
+    // أوقات الصلاة والقبلة
+    fajr: 'الفجر',
+    sunrise: 'الشروق',
+    dhuhr: 'الظهر',
+    asr: 'العصر',
+    maghrib: 'المغرب',
+    isha: 'العشاء',
+    qiblaTitle: 'اتجاه القبلة المشرفة',
+    selectCity: 'اختر المدينة'
+  },
+  en: {
+    // Header & Nav
+    platformTitle: 'Nour Al-Quran',
+    platformSubtitle: 'Islamic Digital Platform',
+    navHome: 'Home',
+    navQuran: 'Quran',
+    navRadio: 'Radio',
+    navHadith: 'Hadith',
+    navPrayer: 'Prayers',
+    navQibla: 'Qibla',
+    navAdhkar: 'Adhkar',
+    navSettings: 'Settings',
+    globalSearch: 'Search',
+    searchPlaceholder: 'Search surahs, hadiths, radios...',
+
+    // Home Page
+    bismillah: 'In the name of Allah, the Entirely Merciful, the Especially Merciful',
+    heroTitle: 'Nour Al-Quran — Your Daily Islamic Platform',
+    heroDesc: 'A fast, serene, and free digital Islamic platform featuring the Holy Quran, live radio streaming, accurate prayer times, and verified prophetic hadiths.',
+    openQuran: 'Read Quran',
+    liveRadioBtn: 'Live Radio',
+    nextPrayerTitle: 'Next Prayer',
+    minsRemaining: 'minutes left',
+    allTimes: 'All Times',
+    liveStream: 'Live Audio Stream',
+    listenNow: 'Listen Now',
+    pauseBtn: 'Pause',
+    continueReading: 'Continue Reading',
+    lastReadVerse: 'Last stopped at verse',
+    sectionsTitle: 'Platform Sections',
+    enterSection: 'Explore',
+
+    // Quran
+    surahIndex: 'Surah Index',
+    meccan: 'Meccan',
+    medinan: 'Medinan',
+    versesCount: 'verses',
+    fontSize: 'Font Size',
+    reciter: 'Reciter',
+    tafsirBtn: 'Tafsir',
+    copyBtn: 'Copy',
+    bookmarkBtn: 'Bookmark',
+    translationBtn: 'الترجمة الإنجليزية',
+
+    // Prayers & Qibla
+    fajr: 'Fajr',
+    sunrise: 'Sunrise',
+    dhuhr: 'Dhuhr',
+    asr: 'Asr',
+    maghrib: 'Maghrib',
+    isha: 'Isha',
+    qiblaTitle: 'Qibla Direction',
+    selectCity: 'Select City'
+  }
+}

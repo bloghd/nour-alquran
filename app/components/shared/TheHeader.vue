@@ -1,19 +1,26 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+import { useI18n } from '~/composables/useI18n'
 import GlobalSearchModal from '~/components/shared/GlobalSearchModal.vue'
+
+const { locale, toggleLocale, initLocale, t } = useI18n()
 
 const isMobileMenuOpen = ref(false)
 const isSearchOpen = ref(false)
 
+onMounted(() => {
+  initLocale()
+})
+
 const navLinks = [
-  { name: 'الرئيسية', to: '/' },
-  { name: 'المصحف', to: '/quran' },
-  { name: 'الإذاعة', to: '/radio' },
-  { name: 'الأحاديث', to: '/hadith' },
-  { name: 'المواقيت', to: '/prayer-times' },
-  { name: 'القبلة', to: '/qibla' },
-  { name: 'الأذكار', to: '/adhkar' },
-  { name: 'الإعدادات', to: '/settings' },
+  { nameKey: 'navHome', to: '/' },
+  { nameKey: 'navQuran', to: '/quran' },
+  { nameKey: 'navRadio', to: '/radio' },
+  { nameKey: 'navHadith', to: '/hadith' },
+  { nameKey: 'navPrayer', to: '/prayer-times' },
+  { nameKey: 'navQibla', to: '/qibla' },
+  { nameKey: 'navAdhkar', to: '/adhkar' },
+  { nameKey: 'navSettings', to: '/settings' },
 ]
 
 function toggleMobileMenu() {
@@ -31,8 +38,8 @@ function toggleMobileMenu() {
             ن
           </div>
           <div class="flex flex-col">
-            <span class="font-bold text-lg text-primary-950 dark:text-sand-50 tracking-wide">نور القرآن</span>
-            <span class="text-[10px] text-neutral-500 dark:text-neutral-400">المنصة الإسلامية الشاملة</span>
+            <span class="font-bold text-lg text-primary-950 dark:text-sand-50 tracking-wide">{{ t.platformTitle }}</span>
+            <span class="text-[10px] text-neutral-500 dark:text-neutral-400">{{ t.platformSubtitle }}</span>
           </div>
         </NuxtLink>
 
@@ -45,12 +52,23 @@ function toggleMobileMenu() {
             class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:text-primary-800 dark:hover:text-sand-50 hover:bg-sand-100 dark:hover:bg-sand-800/60 transition-colors"
             active-class="!text-primary-900 dark:!text-gold-400 !bg-primary-50 dark:!bg-sand-800 font-bold"
           >
-            {{ link.name }}
+            {{ (t as any)[link.nameKey] }}
           </NuxtLink>
         </nav>
 
-        <!-- أزرار الإجراءات السريعة (بحث + قائمة موبايل) -->
+        <!-- أزرار الإجراءات (تبديل اللغة + بحث + قائمة الموبايل) -->
         <div class="flex items-center gap-2">
+          <!-- زر تبديل اللغة الفوري -->
+          <button
+            type="button"
+            class="px-2.5 py-1.5 rounded-xl bg-sand-100 dark:bg-sand-800 text-neutral-700 dark:text-sand-200 hover:bg-primary-100 text-xs font-bold transition-colors flex items-center gap-1"
+            :aria-label="locale === 'ar' ? 'Switch to English' : 'التحويل إلى العربية'"
+            @click="toggleLocale"
+          >
+            <span>🌐</span>
+            <span>{{ locale === 'ar' ? 'English' : 'عربي' }}</span>
+          </button>
+
           <!-- زر البحث الشامل -->
           <button
             type="button"
@@ -59,7 +77,7 @@ function toggleMobileMenu() {
             @click="isSearchOpen = true"
           >
             <span>🔍</span>
-            <span class="hidden sm:inline">بحث عام</span>
+            <span class="hidden sm:inline">{{ t.globalSearch }}</span>
           </button>
 
           <!-- زر قائمة الموبايل -->
@@ -89,13 +107,12 @@ function toggleMobileMenu() {
             active-class="!text-primary-900 dark:!text-gold-400 !bg-primary-50 dark:!bg-sand-800 font-bold"
             @click="isMobileMenuOpen = false"
           >
-            {{ link.name }}
+            {{ (t as any)[link.nameKey] }}
           </NuxtLink>
         </nav>
       </div>
     </div>
 
-    <!-- نافذة البحث المنبثقة -->
     <GlobalSearchModal :is-open="isSearchOpen" @close="isSearchOpen = false" />
   </header>
 </template>

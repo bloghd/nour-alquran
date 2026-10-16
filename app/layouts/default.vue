@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import TheHeader from '~/components/shared/TheHeader.vue'
 import TheFooter from '~/components/shared/TheFooter.vue'
+import PwaInstallPrompt from '~/components/shared/PwaInstallPrompt.vue'
 </script>
 
 <template>
@@ -10,5 +11,6 @@ import TheFooter from '~/components/shared/TheFooter.vue'
       <slot />
     </main>
     <TheFooter />
+    <PwaInstallPrompt />
   </div>
 </template>

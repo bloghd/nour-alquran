@@ -1,0 +1,22 @@
+{
+  "name": "نور القرآن — المنصة الإسلامية الشاملة",
+  "short_name": "نور القرآن",
+  "description": "منصة إسلامية شاملة ومجانية: مصحف شريف، تلاوات، إذاعة القرآن الكريم، مكتبة أحاديث، مواقيت الصلاة، واتجاه القبلة.",
+  "start_url": "/",
+  "id": "/",
+  "display": "standalone",
+  "background_color": "#FAF8F5",
+  "theme_color": "#0A3326",
+  "orientation": "portrait-primary",
+  "dir": "rtl",
+  "lang": "ar",
+  "categories": ["books", "education", "lifestyle"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
