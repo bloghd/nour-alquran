@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { useI18n } from '~/composables/useI18n'
 
+const { t, locale, toggleLocale } = useI18n()
 const isDarkMode = ref(false)
 const quranFontSize = ref(24)
 const toastMessage = ref<string | null>(null)
@@ -42,12 +44,12 @@ function updateFontSize(delta: number) {
 }
 
 function clearAllData() {
-  if (confirm('هل أنت متأكد من مسح جميع المحفوظات المحلية (آخر موضع قراءة، المفضلة، عداد السبحة)؟')) {
+  if (confirm(t.value.clearConfirm)) {
     if (typeof window !== 'undefined') {
       localStorage.removeItem('nour_quran_last_read')
       localStorage.removeItem('nour_hadith_favorites')
       localStorage.removeItem('nour_tasbeeh_total')
-      showToast('تم مسح جميع البيانات المحلية بنجاح')
+      showToast(t.value.dataCleared)
     }
   }
 }
@@ -65,22 +67,38 @@ function clearAllData() {
 
     <div class="text-center mb-10">
       <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-primary-100 dark:bg-primary-900/60 text-primary-800 dark:text-primary-200 mb-3">
-        التفضيلات والخصوصية
+        {{ t.settingsTag }}
       </span>
       <h1 class="text-2xl sm:text-4xl font-extrabold text-primary-950 dark:text-sand-50 mb-3">
-        إعدادات المنصة
+        {{ t.settingsTitle }}
       </h1>
       <p class="text-sm text-neutral-600 dark:text-neutral-400 max-w-md mx-auto">
-        تخصيص تجربة القراءة والمظهر، مع التحكم الكامل في خصوصية بياناتك المحلية.
+        {{ t.settingsDesc }}
       </p>
     </div>
 
     <div class="space-y-6">
+      <!-- بطاقة تبديل اللغة -->
+      <div class="p-6 rounded-3xl bg-white dark:bg-sand-800 border border-sand-200 dark:border-neutral-800 shadow-sm flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-primary-950 dark:text-sand-50 mb-1">اللغة / Language</h2>
+          <p class="text-xs text-neutral-500 dark:text-neutral-400">{{ locale === 'ar' ? 'العربية نشطة حالياً' : 'English is currently active' }}</p>
+        </div>
+        <button
+          type="button"
+          class="px-4 py-2 rounded-xl font-bold text-xs bg-gold-500 text-primary-950 hover:bg-gold-600 transition-colors flex items-center gap-1.5"
+          @click="toggleLocale"
+        >
+          <span>🌐</span>
+          <span>{{ t.switchLang }}</span>
+        </button>
+      </div>
+
       <!-- بطاقة المظهر -->
       <div class="p-6 rounded-3xl bg-white dark:bg-sand-800 border border-sand-200 dark:border-neutral-800 shadow-sm flex items-center justify-between">
         <div>
-          <h2 class="text-base font-bold text-primary-950 dark:text-sand-50 mb-1">المظهر (الوضع الداكن / الفاتح)</h2>
-          <p class="text-xs text-neutral-500 dark:text-neutral-400">تفعيل الوضع الليلي المريح للقراءة في الإضاءة الخافتة</p>
+          <h2 class="text-base font-bold text-primary-950 dark:text-sand-50 mb-1">{{ t.themeTitle }}</h2>
+          <p class="text-xs text-neutral-500 dark:text-neutral-400">{{ t.themeDesc }}</p>
         </div>
         <button
           type="button"
@@ -88,15 +106,15 @@ function clearAllData() {
           :class="isDarkMode ? 'bg-gold-500 text-primary-950' : 'bg-sand-100 text-neutral-700 hover:bg-sand-200'"
           @click="toggleTheme"
         >
-          <span>{{ isDarkMode ? '🌙 الوضع الليلي' : '☀️ الوضع النهاري' }}</span>
+          <span>{{ isDarkMode ? t.darkMode : t.lightMode }}</span>
         </button>
       </div>
 
       <!-- بطاقة حجم خط المصحف -->
       <div class="p-6 rounded-3xl bg-white dark:bg-sand-800 border border-sand-200 dark:border-neutral-800 shadow-sm flex items-center justify-between">
         <div>
-          <h2 class="text-base font-bold text-primary-950 dark:text-sand-50 mb-1">حجم خط المصحف الافتراضي</h2>
-          <p class="text-xs text-neutral-500 dark:text-neutral-400">الحجم الحالي: {{ quranFontSize }} بكسل</p>
+          <h2 class="text-base font-bold text-primary-950 dark:text-sand-50 mb-1">{{ t.fontSizeTitle }}</h2>
+          <p class="text-xs text-neutral-500 dark:text-neutral-400">{{ t.fontSizeDesc }} {{ quranFontSize }} {{ t.pixels }}</p>
         </div>
         <div class="flex items-center gap-2">
           <button
@@ -117,12 +135,12 @@ function clearAllData() {
         </div>
       </div>
 
-      <!-- بطاقة الخصوصية ومسح البيانات -->
+      <!-- بطاقة الخصوصية -->
       <div class="p-6 rounded-3xl bg-white dark:bg-sand-800 border border-sand-200 dark:border-neutral-800 shadow-sm">
         <div class="mb-4">
-          <h2 class="text-base font-bold text-primary-950 dark:text-sand-50 mb-1">الخصوصية والبيانات المخزنة</h2>
+          <h2 class="text-base font-bold text-primary-950 dark:text-sand-50 mb-1">{{ t.privacyTitle }}</h2>
           <p class="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
-            منصة «نور القرآن» تعمل دون إنشاء حساب ولا تقوم بتتبعك أو إرسال موقعك الجغرافي لأي خادم خارجي. جميع الإشارات المرجعية والمفضلات وعداد التسبيح محفوظة بالكامل داخل متصفح جهازك.
+            {{ t.privacyDesc }}
           </p>
         </div>
         <button
@@ -130,7 +148,7 @@ function clearAllData() {
           class="px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900/60 text-rose-700 dark:text-rose-300 text-xs font-bold hover:bg-rose-100 transition-colors"
           @click="clearAllData"
         >
-          🗑️ مسح جميع البيانات والمحفوظات المحلية
+          {{ t.clearDataBtn }}
         </button>
       </div>
     </div>

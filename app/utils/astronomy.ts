@@ -1,8 +1,8 @@
 import type { Coordinates } from '~/types/prayer'
 
-const KAABA_COORDS: Coordinates = { latitude: 21.422487, longitude: 39.826206 }
+export const KAABA_COORDS: Coordinates = { latitude: 21.422487, longitude: 39.826206 }
 
-// حساب زاوية القبلة بالدرجات بالنسبة للشمال الجغرافي (0 إلى 360)
+// حساب زاوية القبلة الدقيقة بالدرجات من الشمال الجغرافي (0° إلى 360°)
 export function calculateQiblaAngle(userCoords: Coordinates): number {
   const phiK = (KAABA_COORDS.latitude * Math.PI) / 180
   const lambdaK = (KAABA_COORDS.longitude * Math.PI) / 180
@@ -10,26 +10,41 @@ export function calculateQiblaAngle(userCoords: Coordinates): number {
   const lambda = (userCoords.longitude * Math.PI) / 180
 
   const deltaLambda = lambdaK - lambda
-  const y = Math.sin(deltaLambda)
-  const x = Math.cos(phi) * Math.tan(phiK) - Math.sin(phi) * Math.cos(deltaLambda)
+  const y = Math.sin(deltaLambda) * Math.cos(phiK)
+  const x = Math.cos(phi) * Math.sin(phiK) - Math.sin(phi) * Math.cos(phiK) * Math.cos(deltaLambda)
 
-  let qiblaRad = Math.atan2(y, x)
-  let qiblaDeg = (qiblaRad * 180) / Math.PI
+  const qiblaRad = Math.atan2(y, x)
+  const qiblaDeg = (qiblaRad * 180) / Math.PI
   return (qiblaDeg + 360) % 360
+}
+
+// حساب المسافة المباشرة إلى الكعبة المشرفة بالكيلومتر (معادلة هافرسين)
+export function calculateDistanceToKaaba(userCoords: Coordinates): number {
+  const R = 6371 // نصف قطر الأرض بالكيلومتر
+  const phi1 = (userCoords.latitude * Math.PI) / 180
+  const phi2 = (KAABA_COORDS.latitude * Math.PI) / 180
+  const deltaPhi = phi2 - phi1
+  const deltaLambda = ((KAABA_COORDS.longitude - userCoords.longitude) * Math.PI) / 180
+
+  const a =
+    Math.sin(deltaPhi / 2) * Math.sin(deltaPhi / 2) +
+    Math.cos(phi1) * Math.cos(phi2) * Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2)
+
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+  return Math.round(R * c)
 }
 
 // حساب مواقيت الصلاة فلكياً
 export function calculatePrayerTimes(
   coords: Coordinates,
   date: Date,
-  fajrAngle = 19.5, // المساحة المصرية
+  fajrAngle = 19.5,
   ishaAngle = 17.5
 ) {
   const dayOfYear = Math.floor(
     (date.getTime() - new Date(date.getFullYear(), 0, 0).getTime()) / 1000 / 60 / 60 / 24
   )
 
-  // ميل الشمس ومعادلة الزمن بالدقائق
   const b = (2 * Math.PI * (dayOfYear - 81)) / 365
   const equationOfTime = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b)
   const declination = 23.45 * Math.sin(((dayOfYear - 81) * 2 * Math.PI) / 365)
@@ -37,7 +52,6 @@ export function calculatePrayerTimes(
   const toRad = (deg: number) => (deg * Math.PI) / 180
   const toDeg = (rad: number) => (rad * 180) / Math.PI
 
-  // الزوال (وقت الظهر بالدقائق من منتصف الليل بالتوقيت المحلي)
   const timezoneOffsetHours = -date.getTimezoneOffset() / 60
   const solarNoonMin = 720 - 4 * coords.longitude - equationOfTime + timezoneOffsetHours * 60
 
@@ -56,7 +70,6 @@ export function calculatePrayerTimes(
   const fajrDiff = getHourAngle(-fajrAngle)
   const ishaDiff = getHourAngle(-ishaAngle)
 
-  // العصر (المذهب الشافعي/الجمهور)
   const phi = toRad(coords.latitude)
   const delta = toRad(declination)
   const asrAltitude = toDeg(Math.atan(1 / (1 + Math.tan(Math.abs(phi - delta)))))
