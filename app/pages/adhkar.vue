@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { adhkarList } from '~/data/adhkar'
+import { useI18n } from '~/composables/useI18n'
 import type { DhikrCategoryKey } from '~/types/adhkar'
 
+const { t, locale } = useI18n()
 const activeTab = ref<'adhkar' | 'tasbeeh'>('adhkar')
 const selectedCategory = ref<DhikrCategoryKey>('morning')
-
-// حالة عدادات الأذكار المؤقتة
 const userCounts = ref<Record<number, number>>({})
 
 function getCount(id: number) {
@@ -17,7 +17,6 @@ function incrementDhikr(id: number, maxCount: number) {
   const current = getCount(id)
   if (current < maxCount) {
     userCounts.value[id] = current + 1
-    // اهتزاز لمسي خفيف
     if (typeof navigator !== 'undefined' && navigator.vibrate) {
       navigator.vibrate(35)
     }
@@ -32,7 +31,6 @@ const filteredAdhkar = computed(() => {
   return adhkarList.filter(a => a.category === selectedCategory.value)
 })
 
-// منطق السبحة الإلكترونية
 const tasbeehPhrases = [
   'سُبْحَانَ اللَّهِ',
   'الْحَمْدُ لِلَّهِ',
@@ -62,10 +60,9 @@ function countTasbeeh() {
     localStorage.setItem('nour_tasbeeh_total', totalTasbeehAllTime.value.toString())
   }
 
-  // اهتزاز لمسي
   if (typeof navigator !== 'undefined' && navigator.vibrate) {
     if (tasbeehCount.value % tasbeehTarget.value === 0) {
-      navigator.vibrate([60, 50, 60]) // اهتزاز مميز عند بلوغ الهدف
+      navigator.vibrate([60, 50, 60])
     } else {
       navigator.vibrate(40)
     }
@@ -76,22 +73,23 @@ function resetCurrentTasbeeh() {
   tasbeehCount.value = 0
 }
 
-// حساب التاريخ الهجري الدقيق بواسطة Intl المدمج
 const hijriDateString = computed(() => {
   try {
-    const formatter = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
+    const loc = locale.value === 'ar' ? 'ar-SA-u-ca-islamic-umalqura' : 'en-US-u-ca-islamic-umalqura'
+    const formatter = new Intl.DateTimeFormat(loc, {
       day: 'numeric',
       month: 'long',
       year: 'numeric'
     })
     return formatter.format(new Date())
   } catch {
-    return 'التقويم الهجري متاح'
+    return 'Islamic Hijri Calendar'
   }
 })
 
 const gregorianDateString = computed(() => {
-  return new Intl.DateTimeFormat('ar-EG', {
+  const loc = locale.value === 'ar' ? 'ar-EG' : 'en-US'
+  return new Intl.DateTimeFormat(loc, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -102,15 +100,15 @@ const gregorianDateString = computed(() => {
 
 <template>
   <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 md:py-12">
-    <!-- بطاقة التاريخ الهجري والميلادي اليومي -->
+    <!-- بطاقة التاريخ الهجري والميلادي -->
     <div class="mb-8 p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-primary-950 via-primary-900 to-primary-800 text-sand-50 shadow-md border border-primary-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-start">
       <div>
-        <span class="text-xs font-semibold text-gold-400 block mb-1">تاريخ اليوم</span>
+        <span class="text-xs font-semibold text-gold-400 block mb-1">{{ t.todayDate }}</span>
         <h2 class="text-xl sm:text-2xl font-bold font-quran text-sand-50">{{ hijriDateString }}</h2>
         <p class="text-xs text-sand-300 mt-1">{{ gregorianDateString }}</p>
       </div>
       <div class="px-4 py-2 rounded-2xl bg-primary-800/80 border border-gold-500/20 text-center">
-        <span class="text-[11px] text-sand-300 block">إجمالي التسبيحات</span>
+        <span class="text-[11px] text-sand-300 block">{{ t.totalTasbeehAllTime }}</span>
         <span class="font-sans text-xl font-bold text-gold-300">{{ totalTasbeehAllTime }}</span>
       </div>
     </div>
@@ -123,7 +121,7 @@ const gregorianDateString = computed(() => {
         :class="activeTab === 'adhkar' ? 'bg-primary-900 text-gold-400 shadow-md' : 'bg-white dark:bg-sand-800 text-neutral-600 dark:text-neutral-300 border border-sand-200 dark:border-neutral-800'"
         @click="activeTab = 'adhkar'"
       >
-        📖 أذكار المسلم
+        {{ t.adhkarTab }}
       </button>
       <button
         type="button"
@@ -131,13 +129,12 @@ const gregorianDateString = computed(() => {
         :class="activeTab === 'tasbeeh' ? 'bg-primary-900 text-gold-400 shadow-md' : 'bg-white dark:bg-sand-800 text-neutral-600 dark:text-neutral-300 border border-sand-200 dark:border-neutral-800'"
         @click="activeTab = 'tasbeeh'"
       >
-        📿 السبحة الإلكترونية
+        {{ t.tasbeehTab }}
       </button>
     </div>
 
-    <!-- قسم أذكار المسلم -->
+    <!-- أذكار المسلم -->
     <div v-if="activeTab === 'adhkar'">
-      <!-- شريط تبويب فئات الأذكار -->
       <div class="flex flex-wrap items-center justify-center gap-2 mb-8">
         <button
           type="button"
@@ -145,7 +142,7 @@ const gregorianDateString = computed(() => {
           :class="selectedCategory === 'morning' ? 'bg-gold-500 text-primary-950 shadow-sm' : 'bg-sand-100 dark:bg-sand-800 text-neutral-600 dark:text-neutral-300'"
           @click="selectedCategory = 'morning'"
         >
-          أذكار الصباح
+          {{ t.morningAdhkar }}
         </button>
         <button
           type="button"
@@ -153,7 +150,7 @@ const gregorianDateString = computed(() => {
           :class="selectedCategory === 'evening' ? 'bg-gold-500 text-primary-950 shadow-sm' : 'bg-sand-100 dark:bg-sand-800 text-neutral-600 dark:text-neutral-300'"
           @click="selectedCategory = 'evening'"
         >
-          أذكار المساء
+          {{ t.eveningAdhkar }}
         </button>
         <button
           type="button"
@@ -161,7 +158,7 @@ const gregorianDateString = computed(() => {
           :class="selectedCategory === 'after_prayer' ? 'bg-gold-500 text-primary-950 shadow-sm' : 'bg-sand-100 dark:bg-sand-800 text-neutral-600 dark:text-neutral-300'"
           @click="selectedCategory = 'after_prayer'"
         >
-          بعد الصلاة
+          {{ t.afterPrayerAdhkar }}
         </button>
         <button
           type="button"
@@ -169,11 +166,10 @@ const gregorianDateString = computed(() => {
           :class="selectedCategory === 'sleep' ? 'bg-gold-500 text-primary-950 shadow-sm' : 'bg-sand-100 dark:bg-sand-800 text-neutral-600 dark:text-neutral-300'"
           @click="selectedCategory = 'sleep'"
         >
-          أذكار النوم
+          {{ t.sleepAdhkar }}
         </button>
       </div>
 
-      <!-- بطاقات الأذكار -->
       <div class="space-y-4">
         <div
           v-for="item in filteredAdhkar"
@@ -181,21 +177,18 @@ const gregorianDateString = computed(() => {
           class="p-6 rounded-3xl bg-white dark:bg-sand-800 border transition-all"
           :class="getCount(item.id) >= item.count ? 'border-emerald-500/40 bg-emerald-50/20 dark:bg-sand-800' : 'border-sand-200 dark:border-neutral-800 shadow-sm'"
         >
-          <!-- متن الذكر المشكول -->
-          <p class="font-sans text-base sm:text-lg leading-[2.1] text-neutral-900 dark:text-sand-50 mb-4 font-medium">
+          <p class="font-sans text-base sm:text-lg leading-[2.1] text-neutral-900 dark:text-sand-50 mb-4 font-medium" dir="rtl">
             {{ item.text }}
           </p>
 
-          <!-- الفضل والسند إن وجد -->
           <div v-if="item.reward || item.source" class="mb-4 text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed bg-sand-50 dark:bg-sand-900/60 p-3 rounded-xl border border-sand-200 dark:border-neutral-700/60">
             <span v-if="item.reward" class="block font-semibold text-gold-700 dark:text-gold-400 mb-0.5">💡 {{ item.reward }}</span>
-            <span v-if="item.source" class="block text-neutral-400">المصدر: {{ item.source }}</span>
+            <span v-if="item.source" class="block text-neutral-400">{{ item.source }}</span>
           </div>
 
-          <!-- شريط العداد التفاعلي لكل ذكر -->
           <div class="pt-3 border-t border-sand-100 dark:border-neutral-700/60 flex items-center justify-between">
             <span class="text-xs font-semibold" :class="getCount(item.id) >= item.count ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-400'">
-              {{ getCount(item.id) >= item.count ? '✓ تم إكمال الذكر' : `المتبقي: ${item.count - getCount(item.id)} مرة` }}
+              {{ getCount(item.id) >= item.count ? t.dhikrCompleted : `${t.remainingCount} ${item.count - getCount(item.id)} ${t.timesWord}` }}
             </span>
 
             <div class="flex items-center gap-3">
@@ -205,7 +198,7 @@ const gregorianDateString = computed(() => {
                 class="text-xs text-neutral-400 hover:text-neutral-600"
                 @click="resetDhikr(item.id)"
               >
-                إعادة
+                {{ t.resetWord }}
               </button>
 
               <button
@@ -226,11 +219,10 @@ const gregorianDateString = computed(() => {
       </div>
     </div>
 
-    <!-- قسم السبحة الإلكترونية التفاعلية -->
+    <!-- السبحة الإلكترونية -->
     <div v-else class="max-w-md mx-auto text-center">
       <div class="bg-white dark:bg-sand-800 p-8 rounded-3xl border border-sand-200 dark:border-neutral-800 shadow-sm flex flex-col items-center">
-        <!-- اختيار صيغة الذكر -->
-        <label class="text-xs font-semibold text-neutral-500 mb-2 block">اختر صيغة التسبيح:</label>
+        <label class="text-xs font-semibold text-neutral-500 mb-2 block">{{ t.chooseTasbeehPhrase }}</label>
         <select
           v-model="currentPhrase"
           class="w-full mb-6 px-4 py-2.5 rounded-xl bg-sand-100 dark:bg-sand-700 text-xs sm:text-sm font-bold border-none focus:ring-2 focus:ring-primary-500 text-neutral-800 dark:text-sand-100 text-center"
@@ -239,29 +231,26 @@ const gregorianDateString = computed(() => {
           <option v-for="p in tasbeehPhrases" :key="p" :value="p">{{ p }}</option>
         </select>
 
-        <h3 class="font-sans text-xl sm:text-2xl font-extrabold text-primary-950 dark:text-sand-50 mb-6 min-h-[3rem] flex items-center justify-center">
+        <h3 class="font-sans text-xl sm:text-2xl font-extrabold text-primary-950 dark:text-sand-50 mb-6 min-h-[3rem] flex items-center justify-center" dir="rtl">
           {{ currentPhrase }}
         </h3>
 
-        <!-- العداد الرقمي الرئيسي -->
         <div class="font-sans text-6xl sm:text-7xl font-black text-primary-900 dark:text-gold-400 mb-8 tracking-wider">
           {{ tasbeehCount }}
         </div>
 
-        <!-- زر التسبيح الدائري الضخم المريح باللمس -->
         <button
           type="button"
           class="w-44 h-44 rounded-full bg-gradient-to-tr from-primary-950 to-primary-800 text-gold-300 font-bold text-xl shadow-xl hover:shadow-2xl transition-transform active:scale-90 flex flex-col items-center justify-center border-4 border-gold-400/40 focus:outline-none mb-8"
           @click="countTasbeeh"
         >
           <span class="text-3xl mb-1">👆</span>
-          <span class="text-sm tracking-wide">اضغط للتسبيح</span>
+          <span class="text-sm tracking-wide">{{ t.tapToTasbeeh }}</span>
         </button>
 
-        <!-- أدوات التحكم والهدف -->
         <div class="w-full flex items-center justify-between text-xs text-neutral-500 pt-4 border-t border-sand-100 dark:border-neutral-700">
           <div class="flex items-center gap-1">
-            <span>الدورة:</span>
+            <span>{{ t.cycleTarget }}</span>
             <button
               type="button"
               class="px-2 py-1 rounded font-bold"
@@ -285,7 +274,7 @@ const gregorianDateString = computed(() => {
             class="text-rose-600 hover:underline font-bold"
             @click="resetCurrentTasbeeh"
           >
-            تصفير العداد
+            {{ t.resetCounter }}
           </button>
         </div>
       </div>

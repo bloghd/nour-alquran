@@ -1,6 +1,6 @@
 export const translations = {
   ar: {
-    // Navigation
+    // Navigation & Common
     platformTitle: 'نور القرآن',
     platformSubtitle: 'المنصة الإسلامية الشاملة',
     navHome: 'الرئيسية',
@@ -14,6 +14,8 @@ export const translations = {
     globalSearch: 'بحث عام',
     searchPlaceholder: 'ابحث في السور، الأحاديث، الإذاعات...',
     switchLang: 'English',
+    retryBtn: 'إعادة المحاولة',
+    copySuccess: 'تم النسخ بنجاح',
 
     // Home
     bismillah: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
@@ -37,6 +39,77 @@ export const translations = {
     dailyHadith: 'من جوامع الكلم',
     sectionsTitle: 'أقسام المنصة',
     enterSection: 'دخول القسم',
+
+    // Radio
+    radioTag: 'بث صوتي مباشر',
+    radioTitle: 'إذاعة القرآن الكريم والتلاوات المباشرة',
+    radioSubtitle: 'استمع إلى إذاعات القرآن الكريم المعتمدة وتلاوات نخبة من كبار القراء عبر أثير حي ومستمر بجودة عالية.',
+    radioLiveActive: 'بث مباشر نشط',
+    radioConnecting: 'جارِ تهيئة البث...',
+    radioReady: 'جاهز للاستماع',
+    radioStationsTitle: 'المحطات والإذاعات المتاحة',
+    playingNow: 'يعمل الآن',
+    listenBtn: 'استماع',
+
+    // Quran Index
+    quranTag: 'كتاب الله الحكيم',
+    quranTitle: 'المصحف الشريف',
+    quranSubtitle: 'فهرس السور القرآنية الـ 114 بالرسم العثماني الموثق، مع تيسير الوصول للتفاسير والترجمات.',
+    resumeReadingBtn: 'استئناف القراءة',
+    searchSurahPlaceholder: 'ابحث باسم السورة أو رقمها...',
+    allSurahsFilter: 'كل السور (114)',
+    meccanFilter: 'مكية',
+    medinanFilter: 'مدنية',
+    pageAbbr: 'ص',
+    surahWord: 'سورة',
+    surahIndex: 'فهرس السور',
+    meccan: 'مكية',
+    medinan: 'مدنية',
+    versesCount: 'آية',
+    fontSize: 'حجم الخط',
+    reciter: 'القارئ',
+    tafsirBtn: 'التفسير',
+    copyBtn: 'نسخ',
+    bookmarkBtn: 'حفظ موضع',
+    translationBtn: 'English Translation',
+    loadingVerses: 'جارِ تحميل آيات السورة الكريمة بالرسم العثماني...',
+
+    // Hadith
+    hadithTag: 'السنة النبوية المطهرة',
+    hadithTitle: 'مكتبة الأحاديث النبوية الشريفة',
+    hadithSubtitle: 'موسوعة للأحاديث النبوية الموثقة بأسانيدها وتخريجها من أمهات كتب الحديث المعتمدة.',
+    availableForReading: 'متاح للقراءة والبحث',
+    underProcessing: 'قيد الفهرسة والربط',
+    hadithCountWord: 'حديث',
+    browseHadithsBtn: 'تصفح الأحاديث',
+    backToBooks: 'العودة لكتب الحديث',
+    searchHadithPlaceholder: 'ابحث بكلمة من الحديث أو الراوي...',
+    takhrijWord: 'التخريج:',
+    narratorWord: 'عن',
+    copyHadithBtn: 'نسخ الحديث',
+    addToFav: 'أضف للمفضلة',
+    inFav: 'في المفضلة',
+    noHadithResults: 'لا توجد نتائج مطابقة للبحث',
+    noHadithResultsDesc: 'جرب البحث بكلمة أخرى من متن الحديث أو اسم الصحابي.',
+
+    // Adhkar & Tasbeeh
+    adhkarTag: 'أذكار وسبحة',
+    adhkarTab: '📖 أذكار المسلم',
+    tasbeehTab: '📿 السبحة الإلكترونية',
+    todayDate: 'تاريخ اليوم',
+    totalTasbeehAllTime: 'إجمالي التسبيحات',
+    morningAdhkar: 'أذكار الصباح',
+    eveningAdhkar: 'أذكار المساء',
+    afterPrayerAdhkar: 'بعد الصلاة',
+    sleepAdhkar: 'أذكار النوم',
+    dhikrCompleted: '✓ تم إكمال الذكر',
+    remainingCount: 'المتبقي:',
+    timesWord: 'مرة',
+    resetWord: 'إعادة',
+    chooseTasbeehPhrase: 'اختر صيغة التسبيح:',
+    tapToTasbeeh: 'اضغط للتسبيح',
+    cycleTarget: 'الدورة:',
+    resetCounter: 'تصفير العداد',
 
     // Qibla
     qiblaTag: 'فلكياً نحو البيت الحرام',
@@ -96,7 +169,7 @@ export const translations = {
     footerRights: 'جميع الحقوق مفتوحة لخدمة الأمة الإسلامية'
   },
   en: {
-    // Navigation
+    // Navigation & Common
     platformTitle: 'Nour Al-Quran',
     platformSubtitle: 'Islamic Digital Platform',
     navHome: 'Home',
@@ -110,6 +183,8 @@ export const translations = {
     globalSearch: 'Search',
     searchPlaceholder: 'Search surahs, hadiths, radios...',
     switchLang: 'عربي',
+    retryBtn: 'Retry',
+    copySuccess: 'Copied successfully',
 
     // Home
     bismillah: 'In the name of Allah, the Entirely Merciful, the Especially Merciful',
@@ -133,6 +208,77 @@ export const translations = {
     dailyHadith: 'Prophetic Wisdom',
     sectionsTitle: 'Platform Sections',
     enterSection: 'Open Section',
+
+    // Radio
+    radioTag: 'Live Audio Stream',
+    radioTitle: 'Holy Quran Live Radio & Recitations',
+    radioSubtitle: 'Listen to verified Holy Quran live broadcasts and recitations by eminent Quran reciters around the clock.',
+    radioLiveActive: 'Live Stream Active',
+    radioConnecting: 'Connecting to stream...',
+    radioReady: 'Ready to play',
+    radioStationsTitle: 'Available Stations & Reciters',
+    playingNow: 'Playing Now',
+    listenBtn: 'Listen',
+
+    // Quran Index
+    quranTag: 'The Holy Book of Allah',
+    quranTitle: 'The Noble Quran',
+    quranSubtitle: 'Index of all 114 Surahs in verified Uthmani script with direct access to English translation and commentaries.',
+    resumeReadingBtn: 'Resume Reading',
+    searchSurahPlaceholder: 'Search by surah name or number...',
+    allSurahsFilter: 'All Surahs (114)',
+    meccanFilter: 'Meccan',
+    medinanFilter: 'Medinan',
+    pageAbbr: 'p.',
+    surahWord: 'Surah',
+    surahIndex: 'Surah Index',
+    meccan: 'Meccan',
+    medinan: 'Medinan',
+    versesCount: 'verses',
+    fontSize: 'Font Size',
+    reciter: 'Reciter',
+    tafsirBtn: 'Tafsir',
+    copyBtn: 'Copy',
+    bookmarkBtn: 'Bookmark',
+    translationBtn: 'English Translation',
+    loadingVerses: 'Loading noble verses in Uthmani script...',
+
+    // Hadith
+    hadithTag: 'Purified Prophetic Sunnah',
+    hadithTitle: 'Hadith Library',
+    hadithSubtitle: 'An encyclopedia of authentic Prophetic Hadiths with full references and verified gradings.',
+    availableForReading: 'Available for Reading',
+    underProcessing: 'Indexing in Progress',
+    hadithCountWord: 'hadiths',
+    browseHadithsBtn: 'Browse Hadiths',
+    backToBooks: 'Back to Hadith Books',
+    searchHadithPlaceholder: 'Search hadith text or narrator...',
+    takhrijWord: 'Reference:',
+    narratorWord: 'Narrated by',
+    copyHadithBtn: 'Copy Hadith',
+    addToFav: 'Add to Favorites',
+    inFav: 'In Favorites',
+    noHadithResults: 'No matching hadiths found',
+    noHadithResultsDesc: 'Try searching with another keyword or narrator name.',
+
+    // Adhkar & Tasbeeh
+    adhkarTag: 'Adhkar & Tasbeeh',
+    adhkarTab: '📖 Daily Adhkar',
+    tasbeehTab: '📿 Digital Tasbeeh',
+    todayDate: 'Today\'s Date',
+    totalTasbeehAllTime: 'Total Tasbeeh',
+    morningAdhkar: 'Morning Adhkar',
+    eveningAdhkar: 'Evening Adhkar',
+    afterPrayerAdhkar: 'After Prayer',
+    sleepAdhkar: 'Before Sleep',
+    dhikrCompleted: '✓ Dhikr Completed',
+    remainingCount: 'Remaining:',
+    timesWord: 'times',
+    resetWord: 'Reset',
+    chooseTasbeehPhrase: 'Choose Tasbeeh Phrase:',
+    tapToTasbeeh: 'Tap to Count',
+    cycleTarget: 'Target:',
+    resetCounter: 'Reset Counter',
 
     // Qibla
     qiblaTag: 'Astronomical Bearing to Holy Kaaba',

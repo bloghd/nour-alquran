@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useAudioPlayer } from '~/composables/useAudioPlayer'
+import { useI18n } from '~/composables/useI18n'
 
 const audioRef = ref<HTMLAudioElement | null>(null)
 const {
@@ -13,6 +14,7 @@ const {
   togglePlay,
   retry
 } = useAudioPlayer()
+const { t } = useI18n()
 
 onMounted(() => {
   if (audioRef.value) {
@@ -27,13 +29,13 @@ onMounted(() => {
 
     <div class="text-center mb-10">
       <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-primary-100 dark:bg-primary-900/60 text-primary-800 dark:text-primary-200 mb-3">
-        بث صوتي مباشر
+        {{ t.radioTag }}
       </span>
       <h1 class="text-2xl sm:text-4xl font-extrabold text-primary-950 dark:text-sand-50 mb-3">
-        إذاعة القرآن الكريم والتلاوات المباشرة
+        {{ t.radioTitle }}
       </h1>
-      <p class="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 max-w-2xl mx-auto">
-        استمع إلى إذاعات القرآن الكريم المعتمدة، وخواطر الشيخ الشعراوي، وتلاوات نخبة من كبار القراء عبر أثير حي ومستمر.
+      <p class="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 max-w-2xl mx-auto leading-relaxed">
+        {{ t.radioSubtitle }}
       </p>
     </div>
 
@@ -55,8 +57,8 @@ onMounted(() => {
               >
                 <span v-if="playerState === 'playing'" class="w-2 h-2 rounded-full bg-emerald-500 me-1.5 animate-pulse"></span>
                 {{ 
-                  playerState === 'playing' ? 'بث مباشر نشط' :
-                  playerState === 'loading' ? 'جارِ تهيئة البث...' : 'جاهز للاستماع'
+                  playerState === 'playing' ? t.radioLiveActive :
+                  playerState === 'loading' ? t.radioConnecting : t.radioReady
                 }}
               </span>
             </div>
@@ -73,13 +75,12 @@ onMounted(() => {
             @click="togglePlay"
           >
             <span v-if="playerState === 'loading'" class="inline-block w-5 h-5 border-2 border-gold-400 border-t-transparent rounded-full animate-spin"></span>
-            <span v-else-if="playerState === 'playing'">⏸️ إيقاف مؤقت</span>
-            <span v-else>▶️ استماع الآن</span>
+            <span v-else-if="playerState === 'playing'">⏸️ {{ t.pauseBtn }}</span>
+            <span v-else>▶️ {{ t.listenNow }}</span>
           </button>
         </div>
       </div>
 
-      <!-- بطاقة تنبيه هادئة ومريحة للعميل بدون ألوان صاخبة -->
       <div v-if="friendlyNotice" class="mt-6 p-4 rounded-2xl bg-sand-100 dark:bg-sand-700/60 border border-sand-300 dark:border-neutral-700 text-neutral-700 dark:text-sand-200 text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-between gap-3">
         <div class="flex items-center gap-2">
           <span class="text-base">💡</span>
@@ -90,14 +91,14 @@ onMounted(() => {
           class="px-4 py-1.5 bg-primary-900 hover:bg-primary-800 text-gold-400 rounded-xl text-xs font-bold shrink-0 transition-colors"
           @click="retry"
         >
-          إعادة المحاولة
+          {{ t.retryBtn }}
         </button>
       </div>
     </div>
 
     <!-- قائمة المحطات -->
     <div>
-      <h3 class="text-lg font-bold text-primary-950 dark:text-sand-50 mb-4">المحطات والإذاعات المتاحة</h3>
+      <h3 class="text-lg font-bold text-primary-950 dark:text-sand-50 mb-4">{{ t.radioStationsTitle }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div
           v-for="station in stations"
@@ -129,7 +130,7 @@ onMounted(() => {
               : 'bg-sand-100 dark:bg-sand-700 text-neutral-700 dark:text-neutral-200 hover:bg-primary-100'
             "
           >
-            {{ station.id === currentStation.id && playerState === 'playing' ? 'يعمل الآن' : 'استماع' }}
+            {{ station.id === currentStation.id && playerState === 'playing' ? t.playingNow : t.listenBtn }}
           </button>
         </div>
       </div>
