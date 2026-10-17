@@ -13,14 +13,15 @@ onMounted(() => {
 })
 
 const navLinks = [
-  { nameKey: 'navHome', to: '/' },
-  { nameKey: 'navQuran', to: '/quran' },
-  { nameKey: 'navRadio', to: '/radio' },
-  { nameKey: 'navHadith', to: '/hadith' },
-  { nameKey: 'navPrayer', to: '/prayer-times' },
-  { nameKey: 'navQibla', to: '/qibla' },
-  { nameKey: 'navAdhkar', to: '/adhkar' },
-  { nameKey: 'navSettings', to: '/settings' },
+  { name: 'الرئيسية', to: '/' },
+  { name: 'المصحف', to: '/quran' },
+  { name: 'خواطر الشعراوي', to: '/shaarawi' },
+  { name: 'الإذاعة', to: '/radio' },
+  { name: 'الأحاديث', to: '/hadith' },
+  { name: 'المواقيت', to: '/prayer-times' },
+  { name: 'القبلة', to: '/qibla' },
+  { name: 'الأذكار', to: '/adhkar' },
+  { name: 'الإعدادات', to: '/settings' },
 ]
 
 function toggleMobileMenu() {
@@ -32,7 +33,6 @@ function toggleMobileMenu() {
   <header class="sticky top-0 z-40 bg-sand-50/95 dark:bg-sand-900/95 backdrop-blur border-b border-sand-200 dark:border-neutral-800 transition-colors">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16">
-        <!-- الشعار -->
         <NuxtLink to="/" class="flex items-center gap-3 group focus-visible:rounded-md p-1">
           <div class="w-10 h-10 rounded-xl bg-primary-900 text-gold-400 flex items-center justify-center font-bold text-xl shadow-sm border border-gold-500/30">
             ن
@@ -52,13 +52,11 @@ function toggleMobileMenu() {
             class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:text-primary-800 dark:hover:text-sand-50 hover:bg-sand-100 dark:hover:bg-sand-800/60 transition-colors"
             active-class="!text-primary-900 dark:!text-gold-400 !bg-primary-50 dark:!bg-sand-800 font-bold"
           >
-            {{ (t as any)[link.nameKey] }}
+            {{ link.name }}
           </NuxtLink>
         </nav>
 
-        <!-- أزرار الإجراءات (تبديل اللغة + بحث + قائمة الموبايل) -->
         <div class="flex items-center gap-2">
-          <!-- زر تبديل اللغة الفوري -->
           <button
             type="button"
             class="px-2.5 py-1.5 rounded-xl bg-sand-100 dark:bg-sand-800 text-neutral-700 dark:text-sand-200 hover:bg-primary-100 text-xs font-bold transition-colors flex items-center gap-1"
@@ -69,18 +67,16 @@ function toggleMobileMenu() {
             <span>{{ locale === 'ar' ? 'English' : 'عربي' }}</span>
           </button>
 
-          <!-- زر البحث الشامل -->
           <button
             type="button"
             class="p-2 rounded-xl bg-sand-100 dark:bg-sand-800 text-neutral-700 dark:text-neutral-300 hover:bg-primary-100 transition-colors flex items-center gap-1.5 text-xs font-semibold"
-            aria-label="البحث في المنصة"
+            aria-label="البحث"
             @click="isSearchOpen = true"
           >
             <span>🔍</span>
             <span class="hidden sm:inline">{{ t.globalSearch }}</span>
           </button>
 
-          <!-- زر قائمة الموبايل -->
           <button
             type="button"
             class="p-2 rounded-lg text-neutral-700 dark:text-neutral-300 hover:bg-sand-100 dark:hover:bg-sand-800 focus:outline-none lg:hidden"
@@ -107,7 +103,7 @@ function toggleMobileMenu() {
             active-class="!text-primary-900 dark:!text-gold-400 !bg-primary-50 dark:!bg-sand-800 font-bold"
             @click="isMobileMenuOpen = false"
           >
-            {{ (t as any)[link.nameKey] }}
+            {{ link.name }}
           </NuxtLink>
         </nav>
       </div>
