@@ -25,28 +25,30 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Bubblewrap CLI
         run: npm install -g @bubblewrap/cli
 
-      - name: Initialize and Build Android APK
+      - name: Build Android APK
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
-          mkdir android-app && cd android-app
-          
-          # توليد مفتاح توقيع أندرويد تلقائي
+          mkdir -p android-build && cd android-build
+
+          # ضبط مسار أدوات أندرويد لـ Bubblewrap
+          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH
+
+          # إنشاء وتوقيع التطبيق تلقائياً
           keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=NourAlQuran, OU=App, O=Islamic, L=Cairo, S=Cairo, C=EG"
-          
-          # تهيئة مشروع الأندرويد تلقائياً من مانيفست المنصة
-          bubblewrap init --manifest="https://nour-alquran-one.vercel.app/manifest.json"
-          
-          # بناء ملف الـ APK
+
+          # تهيئة المشروع من رابط المانيفست في وضع غير تفاعلي
+          yes "" | bubblewrap init --manifest="https://nour-alquran-one.vercel.app/manifest.json" || true
+
+          # بناء حزمة الـ APK
           bubblewrap build --keyStorePath=android.keystore --keyStorePassword=123456 --keyPassword=123456
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: nour-alquran-release-apk
-          path: android-app/*.apk
+          name: nour-alquran-apk
+          path: android-build/*.apk
           retention-days: 7
