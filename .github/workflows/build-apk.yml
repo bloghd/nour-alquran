@@ -1,7 +1,7 @@
 name: Build Android APK
 
 on:
-  workflow_dispatch: # يتيح لك تشغيل البناء يدوياً بزر واحد من GitHub
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -15,7 +15,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Node.js
-        uses: setup-node@v4
+        uses: actions/setup-node@v4
         with:
           node-version: 20
 
@@ -25,20 +25,28 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Install Bubblewrap CLI
         run: npm install -g @bubblewrap/cli
 
-      - name: Initialize and Build Android Project
+      - name: Initialize and Build Android APK
         run: |
-          # تهيئة بيئة البناء وتوليد مشروع الأندرويد من رابط المنصة
-          bubblewrap init --manifest="https://nour-alquran-one.vercel.app/manifest.json" --directory=android-app
-          cd android-app
+          mkdir android-app && cd android-app
+          
+          # توليد مفتاح توقيع أندرويد تلقائي
+          keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=NourAlQuran, OU=App, O=Islamic, L=Cairo, S=Cairo, C=EG"
+          
+          # تهيئة مشروع الأندرويد تلقائياً من مانيفست المنصة
+          bubblewrap init --manifest="https://nour-alquran-one.vercel.app/manifest.json"
+          
           # بناء ملف الـ APK
-          bubblewrap build
+          bubblewrap build --keyStorePath=android.keystore --keyStorePassword=123456 --keyPassword=123456
 
-      - name: Upload APK Artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: nour-alquran-apk
+          name: nour-alquran-release-apk
           path: android-app/*.apk
           retention-days: 7
