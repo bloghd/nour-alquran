@@ -28,27 +28,61 @@ jobs:
       - name: Install Bubblewrap CLI
         run: npm install -g @bubblewrap/cli
 
-      - name: Build Android APK
-        env:
-          ANDROID_HOME: /usr/local/lib/android/sdk
+      - name: Configure and Build APK
         run: |
           mkdir -p android-build && cd android-build
 
-          # ضبط مسار أدوات أندرويد لـ Bubblewrap
-          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH
-
-          # إنشاء وتوقيع التطبيق تلقائياً
+          # توليد مفتاح توقيع الأندرويد تلقائياً
           keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=NourAlQuran, OU=App, O=Islamic, L=Cairo, S=Cairo, C=EG"
 
-          # تهيئة المشروع من رابط المانيفست في وضع غير تفاعلي
-          yes "" | bubblewrap init --manifest="https://nour-alquran-one.vercel.app/manifest.json" || true
+          # إخبار Bubblewrap بمسار جافا وSDK مسبقاً لمنع الأسئلة التفاعلية
+          mkdir -p ~/.bubblewrap
+          cat << 'CONF' > ~/.bubblewrap/config.json
+          {
+            "jdkPath": "/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.*/x64",
+            "androidSdkPath": "/usr/local/lib/android/sdk"
+          }
+          CONF
+
+          # إعداد ملف الـ TWA Manifest مسبقاً بالكامل
+          cat << 'MANIFEST' > twa-manifest.json
+          {
+            "packageId": "app.vercel.nour_alquran_one.twa",
+            "host": "nour-alquran-one.vercel.app",
+            "name": "نور القرآن",
+            "launcherName": "نور القرآن",
+            "themeColor": "#0A3326",
+            "navigationColor": "#0A3326",
+            "backgroundColor": "#FAF8F5",
+            "startUrl": "/",
+            "iconUrl": "https://nour-alquran-one.vercel.app/icon.svg",
+            "maskableIconUrl": "https://nour-alquran-one.vercel.app/icon.svg",
+            "appVersionName": "1.0.0",
+            "appVersionCode": 1,
+            "shortcuts": [],
+            "generatorApp": "bubblewrap",
+            "webManifestUrl": "https://nour-alquran-one.vercel.app/manifest.json",
+            "fallbackType": "customtabs",
+            "features": {},
+            "alphaDependencies": {
+              "enabled": false
+            },
+            "enableNotifications": false,
+            "minSdkVersion": 21
+          }
+          MANIFEST
+
+          # توليد كود الأندرويد من ملف التكوين مباشرة
+          bubblewrap generate --manifest=twa-manifest.json
 
           # بناء حزمة الـ APK
           bubblewrap build --keyStorePath=android.keystore --keyStorePassword=123456 --keyPassword=123456
 
-      - name: Upload APK
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: nour-alquran-apk
-          path: android-build/*.apk
+          path: |
+            android-build/*.apk
+            android-build/app/build/outputs/apk/**/*.apk
           retention-days: 7
