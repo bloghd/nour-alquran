@@ -11,13 +11,8 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Code
         uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
 
       - name: Set up Java JDK
         uses: actions/setup-java@v4
@@ -25,64 +20,36 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Bubblewrap CLI
-        run: npm install -g @bubblewrap/cli
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
 
-      - name: Configure and Build APK
+      - name: Install Dependencies & Capacitor
         run: |
-          mkdir -p android-build && cd android-build
+          npm install --save-dev @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "نور القرآن" "app.vercel.nour_alquran" --web-dir .output/public
+          npx cap add android
 
-          # توليد مفتاح توقيع الأندرويد تلقائياً
-          keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=NourAlQuran, OU=App, O=Islamic, L=Cairo, S=Cairo, C=EG"
+      - name: Configure Android App URL
+        run: |
+          node -e '
+            const fs = require("fs");
+            const config = JSON.parse(fs.readFileSync("capacitor.config.json", "utf8"));
+            config.server = { "url": "https://nour-alquran-one.vercel.app", "cleartext": true };
+            fs.writeFileSync("capacitor.config.json", JSON.stringify(config, null, 2));
+          '
+          npx cap sync android
 
-          # إخبار Bubblewrap بمسار جافا وSDK مسبقاً لمنع الأسئلة التفاعلية
-          mkdir -p ~/.bubblewrap
-          cat << 'CONF' > ~/.bubblewrap/config.json
-          {
-            "jdkPath": "/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.*/x64",
-            "androidSdkPath": "/usr/local/lib/android/sdk"
-          }
-          CONF
+      - name: Build Debug APK via Gradle
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
 
-          # إعداد ملف الـ TWA Manifest مسبقاً بالكامل
-          cat << 'MANIFEST' > twa-manifest.json
-          {
-            "packageId": "app.vercel.nour_alquran_one.twa",
-            "host": "nour-alquran-one.vercel.app",
-            "name": "نور القرآن",
-            "launcherName": "نور القرآن",
-            "themeColor": "#0A3326",
-            "navigationColor": "#0A3326",
-            "backgroundColor": "#FAF8F5",
-            "startUrl": "/",
-            "iconUrl": "https://nour-alquran-one.vercel.app/icon.svg",
-            "maskableIconUrl": "https://nour-alquran-one.vercel.app/icon.svg",
-            "appVersionName": "1.0.0",
-            "appVersionCode": 1,
-            "shortcuts": [],
-            "generatorApp": "bubblewrap",
-            "webManifestUrl": "https://nour-alquran-one.vercel.app/manifest.json",
-            "fallbackType": "customtabs",
-            "features": {},
-            "alphaDependencies": {
-              "enabled": false
-            },
-            "enableNotifications": false,
-            "minSdkVersion": 21
-          }
-          MANIFEST
-
-          # توليد كود الأندرويد من ملف التكوين مباشرة
-          bubblewrap generate --manifest=twa-manifest.json
-
-          # بناء حزمة الـ APK
-          bubblewrap build --keyStorePath=android.keystore --keyStorePassword=123456 --keyPassword=123456
-
-      - name: Upload APK Artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: nour-alquran-apk
-          path: |
-            android-build/*.apk
-            android-build/app/build/outputs/apk/**/*.apk
+          path: android/app/build/outputs/apk/debug/*.apk
           retention-days: 7
