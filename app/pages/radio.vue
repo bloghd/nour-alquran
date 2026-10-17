@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useAudioPlayer } from '~/composables/useAudioPlayer'
-import { useI18n } from '~/composables/useI18n'
+import { useSleepTimer } from '~/composables/useSleepTimer'
+import SleepTimerModal from '~/components/shared/SleepTimerModal.vue'
 
 const audioRef = ref<HTMLAudioElement | null>(null)
+const isTimerOpen = ref(false)
+
 const {
   currentStation,
   playerState,
@@ -14,7 +17,8 @@ const {
   togglePlay,
   retry
 } = useAudioPlayer()
-const { t } = useI18n()
+
+const { isActive: isTimerActive, formattedTime } = useSleepTimer()
 
 onMounted(() => {
   if (audioRef.value) {
@@ -29,13 +33,13 @@ onMounted(() => {
 
     <div class="text-center mb-10">
       <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-primary-100 dark:bg-primary-900/60 text-primary-800 dark:text-primary-200 mb-3">
-        {{ t.radioTag }}
+        بث صوتي مباشر
       </span>
       <h1 class="text-2xl sm:text-4xl font-extrabold text-primary-950 dark:text-sand-50 mb-3">
-        {{ t.radioTitle }}
+        إذاعة القرآن الكريم والتلاوات المباشرة
       </h1>
       <p class="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 max-w-2xl mx-auto leading-relaxed">
-        {{ t.radioSubtitle }}
+        استمع إلى إذاعات القرآن الكريم المعتمدة وتلاوات نخبة من كبار القراء عبر أثير حي ومستمر بجودة عالية.
       </p>
     </div>
 
@@ -57,9 +61,18 @@ onMounted(() => {
               >
                 <span v-if="playerState === 'playing'" class="w-2 h-2 rounded-full bg-emerald-500 me-1.5 animate-pulse"></span>
                 {{ 
-                  playerState === 'playing' ? t.radioLiveActive :
-                  playerState === 'loading' ? t.radioConnecting : t.radioReady
+                  playerState === 'playing' ? 'بث مباشر نشط' :
+                  playerState === 'loading' ? 'جارِ تهيئة البث...' : 'جاهز للاستماع'
                 }}
+              </span>
+
+              <!-- مؤشر الوقت المتبقي في البطاقة -->
+              <span
+                v-if="isTimerActive"
+                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-gold-100 text-gold-900 dark:bg-gold-950 dark:text-gold-300 border border-gold-400/40"
+              >
+                <span>⏱️</span>
+                <span class="font-sans">{{ formattedTime }}</span>
               </span>
             </div>
             <h2 class="text-xl font-bold text-primary-950 dark:text-sand-50">{{ currentStation.name }}</h2>
@@ -68,6 +81,22 @@ onMounted(() => {
         </div>
 
         <div class="flex items-center gap-3 shrink-0">
+          <!-- زر فتح نافذة المؤقت -->
+          <button
+            type="button"
+            class="p-3 rounded-2xl border text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all"
+            :class="isTimerActive
+              ? 'bg-gold-500 text-primary-950 border-gold-500 shadow-sm'
+              : 'bg-sand-100 dark:bg-sand-700 text-neutral-700 dark:text-sand-200 border-sand-300 dark:border-neutral-700 hover:bg-sand-200'
+            "
+            title="مؤقت الإيقاف التلقائي"
+            @click="isTimerOpen = true"
+          >
+            <span>⏱️</span>
+            <span>{{ isTimerActive ? formattedTime : 'مؤقت نوم' }}</span>
+          </button>
+
+          <!-- زر التشغيل -->
           <button
             type="button"
             class="px-8 py-3.5 rounded-2xl bg-primary-900 hover:bg-primary-800 text-gold-400 font-bold text-base shadow-md transition-transform active:scale-95 flex items-center gap-2 focus:ring-2 focus:ring-primary-500"
@@ -75,8 +104,8 @@ onMounted(() => {
             @click="togglePlay"
           >
             <span v-if="playerState === 'loading'" class="inline-block w-5 h-5 border-2 border-gold-400 border-t-transparent rounded-full animate-spin"></span>
-            <span v-else-if="playerState === 'playing'">⏸️ {{ t.pauseBtn }}</span>
-            <span v-else>▶️ {{ t.listenNow }}</span>
+            <span v-else-if="playerState === 'playing'">⏸️ إيقاف مؤقت</span>
+            <span v-else>▶️ استماع الآن</span>
           </button>
         </div>
       </div>
@@ -91,14 +120,14 @@ onMounted(() => {
           class="px-4 py-1.5 bg-primary-900 hover:bg-primary-800 text-gold-400 rounded-xl text-xs font-bold shrink-0 transition-colors"
           @click="retry"
         >
-          {{ t.retryBtn }}
+          إعادة المحاولة
         </button>
       </div>
     </div>
 
     <!-- قائمة المحطات -->
     <div>
-      <h3 class="text-lg font-bold text-primary-950 dark:text-sand-50 mb-4">{{ t.radioStationsTitle }}</h3>
+      <h3 class="text-lg font-bold text-primary-950 dark:text-sand-50 mb-4">المحطات والإذاعات المتاحة</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div
           v-for="station in stations"
@@ -130,10 +159,13 @@ onMounted(() => {
               : 'bg-sand-100 dark:bg-sand-700 text-neutral-700 dark:text-neutral-200 hover:bg-primary-100'
             "
           >
-            {{ station.id === currentStation.id && playerState === 'playing' ? t.playingNow : t.listenBtn }}
+            {{ station.id === currentStation.id && playerState === 'playing' ? 'يعمل الآن' : 'استماع' }}
           </button>
         </div>
       </div>
     </div>
+
+    <!-- نافذة المؤقت -->
+    <SleepTimerModal :is-open="isTimerOpen" @close="isTimerOpen = false" />
   </div>
 </template>

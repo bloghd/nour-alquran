@@ -17,6 +17,16 @@ export const translations = {
     retryBtn: 'إعادة المحاولة',
     copySuccess: 'تم النسخ بنجاح',
 
+    // Sleep Timer
+    sleepTimerTitle: 'مؤقت الإيقاف التلقائي',
+    sleepTimerDesc: 'إيقاف تشغيل الصوت تلقائيًا بعد مدة محددة لمساعدتك على الاسترخاء والنوم.',
+    timerOff: 'إيقاف المؤقت',
+    timer15: '15 دقيقة',
+    timer30: '30 دقيقة',
+    timer45: '45 دقيقة',
+    timer60: 'ساعة كاملة (60 دقيقة)',
+    timerActiveBadge: 'ينتهي بعد:',
+
     // Home
     bismillah: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
     heroTitle: '«نور القرآن» المنصة الإسلامية الشاملة',
@@ -185,6 +195,16 @@ export const translations = {
     switchLang: 'عربي',
     retryBtn: 'Retry',
     copySuccess: 'Copied successfully',
+
+    // Sleep Timer
+    sleepTimerTitle: 'Sleep Timer',
+    sleepTimerDesc: 'Automatically turn off audio playback after a set duration to help you relax and rest.',
+    timerOff: 'Turn Off Timer',
+    timer15: '15 Minutes',
+    timer30: '30 Minutes',
+    timer45: '45 Minutes',
+    timer60: '1 Hour (60 Mins)',
+    timerActiveBadge: 'Stops in:',
 
     // Home
     bismillah: 'In the name of Allah, the Entirely Merciful, the Especially Merciful',
