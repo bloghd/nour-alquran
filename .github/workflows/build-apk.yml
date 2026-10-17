@@ -1,0 +1,44 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch: # يتيح لك تشغيل البناء يدوياً بزر واحد من GitHub
+  push:
+    branches:
+      - main
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Bubblewrap CLI
+        run: npm install -g @bubblewrap/cli
+
+      - name: Initialize and Build Android Project
+        run: |
+          # تهيئة بيئة البناء وتوليد مشروع الأندرويد من رابط المنصة
+          bubblewrap init --manifest="https://nour-alquran-one.vercel.app/manifest.json" --directory=android-app
+          cd android-app
+          # بناء ملف الـ APK
+          bubblewrap build
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nour-alquran-apk
+          path: android-app/*.apk
+          retention-days: 7
